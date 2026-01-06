@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeatStore | Trending Beats</title>
+    <meta name="description" content="Discover and purchase trending beats from top producers. High-quality instrumentals for artists and creators.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#1a1a1a",
+                        secondary: "#ff6b35",
+                        accent: "#2d3748",
+                        light: "#f8f9fa",
+                        dark: "#121212"
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif']
+                    },
+                    spacing: {
+                        '128': '32rem',
+                        '144': '36rem'
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .beat-card:hover .play-button {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+        .waveform {
+            background: linear-gradient(90deg, #ff6b35 0%, #ff6b35 30%, #4a5568 30%, #4a5568 100%);
+        }
+        .progress-bar {
+            width: 30%;
+        }
+    </style>
+</head>
+<body class="font-inter bg-dark text-white min-h-screen">
+    <!-- Header & Navigation -->
+    <header class="sticky top-0 z-50 bg-primary/95 backdrop-blur-sm border-b border-gray-800">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <!-- Logo -->
+                <div class="flex items-center space-x-2">
+                    <div class="w-10 h-10 bg-secondary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-music text-white text-xl"></i>
+                    </div>
+                    <span class="text-2xl font-bold">Beat<span class="text-secondary">Store</span></span>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#" class="text-gray-300 hover:text-white transition-colors font-medium" onclick="event.preventDefault(); navigateTo('home')">Home</a>
+                    <a href="#" class="text-white font-semibold" onclick="event.preventDefault(); navigateTo('trending')">Trending</a>
+                    <a href="#" class="text-gray-300 hover:text-white transition-colors font-medium" onclick="event.preventDefault(); navigateTo('genres')">Genres</a>
+                    <a href="#" class="text-gray-300 hover:text-white transition-colors font-medium" onclick="event.preventDefault(); navigateTo('producers')">Producers</a>
+                    <a href="#" class="text-gray-300 hover:text-white transition-colors font-medium" onclick="event.preventDefault(); navigateTo('licensing')">Licensing</a>
+                </nav>
+
+                <!-- Right Side Actions -->
+                <div class="flex items-center space-x-4">
+                    <button class="hidden md:flex items-center space-x-2 text-gray-300 hover:text-white transition-colors">
+                        <i class="fas fa-search"></i>
+                        <span>Search</span>
+                    </button>
+                    <button class="bg-secondary hover:bg-orange-600 text-white px-6 py-2 rounded-full font-semibold transition-colors">
+                        Upload Beat
+                    </button>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-gray-700 rounded-full"></div>
+                        <span class="hidden md:inline">Producer</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Navigation -->
+            <div class="md:hidden mt-4">
+                <div class="flex items-center justify-between space-x-4 overflow-x-auto pb-2">
+                    <a href="#" class="text-white font-semibold whitespace-nowrap px-3 py-1 bg-gray-800 rounded-full">Trending</a>
+                    <a href="#" class="text-gray-300 whitespace-nowrap px-3 py-1 hover:bg-gray-800 rounded-full transition-colors">Hip Hop</a>
+                    <a href="#" class="text-gray-300 whitespace-nowrap px-3 py-1 hover:bg-gray-800 rounded-full transition-colors">Trap</a>
+                    <a href="#" class="text-gray-300 whitespace-nowrap px-3 py-1 hover:bg-gray-800 rounded-full transition-colors">R&B</a>
+                    <a href="#" class="text-gray-300 whitespace-nowrap px-3 py-1 hover:bg-gray-800 rounded-full transition-colors">Pop</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        <!-- Hero Section -->
+        <section class="mb-12">
+            <div class="bg-gradient-to-r from-primary to-gray-900 rounded-2xl p-8 md:p-12">
+                <div class="max-w-2xl">
+                    <h1 class="text-4xl md:text-5xl font-bold mb-4">Trending <span class="text-secondary">Beats</span></h1>
+                    <p class="text-gray-300 text-lg mb-8">Discover the hottest beats from top producers worldwide. Fresh instrumentals updated daily.</p>
+                    <div class="flex flex-wrap gap-4">
+                        <button class="bg-secondary hover:bg-orange-600 text-white px-8 py-3 rounded-full font-semibold transition-colors flex items-center space-x-2">
+                            <i class="fas fa-play"></i>
+                            <span>Play All Trending</span>
+                        </button>
+                        <button class="border border-gray-600 hover:border-white text-white px-8 py-3 rounded-full font-semibold transition-colors">
+                            Filter by Genre
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Bar -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-gray-800/50 rounded-xl p-6">
+                <div class="text-3xl font-bold text-secondary">1,247</div>
+                <div class="text-gray-400">Total Beats</div>
+            </div>
+            <div class="bg-gray-800/50 rounded-xl p-6">
+                <div class="text-3xl font-bold text-secondary">89</div>
+                <div class="text-gray-400">Active Producers</div>
+            </div>
+            <div class="bg-gray-800/50 rounded-xl p-6">
+                <div class="text-3xl font-bold text-secondary">24</div>
+                <div class="text-gray-400">Genres</div>
+            </div>
+            <div class="bg-gray-800/50 rounded-xl p-6">
+                <div class="text-3xl font-bold text-secondary">3.2K</div>
+                <div class="text-gray-400">Downloads Today</div>
+            </div>
+        </div>
+
+        <!-- Beats Grid -->
+        <section class="mb-12">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold">Featured Trending Beats</h2>
+                <div class="flex items-center space-x-4">
+                    <select class="bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white">
+                        <option>Sort by: Trending</option>
+                        <option>Newest First</option>
+                        <option>Most Downloads</option>
+                        <option>Price: Low to High</option>
+                    </select>
+                    <button class="text-gray-400 hover:text-white">
+                        <i class="fas fa-th-large text-xl"></i>
+                    </button>
+                    <button class="text-gray-400 hover:text-white">
+                        <i class="fas fa-list text-xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="beats-grid">
+                <!-- Beats will be populated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Featured Producers -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold mb-6">Top Producers This Week</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-gray-800/50 rounded-xl p-6 hover:bg-gray-800 transition-colors cursor-pointer">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <img src="https://picsum.photos/80?random=10" alt="Producer avatar" class="w-16 h-16 rounded-full">
+                        <div>
+                            <div class="font-bold">Kai Beats</div>
+                            <div class="text-gray-400 text-sm">142 Beats</div>
+                        </div>
+                    </div>
+                    <div class="text-secondary font-semibold">#1 Trending</div>
+                </div>
+                <div class="bg-gray-800/50 rounded-xl p-6 hover:bg-gray-800 transition-colors cursor-pointer">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <img src="https://picsum.photos/80?random=11" alt="Producer avatar" class="w-16 h-16 rounded-full">
+                        <div>
+                            <div class="font-bold">Metro Type</div>
+                            <div class="text-gray-400 text-sm">98 Beats</div>
+                        </div>
+                    </div>
+                    <div class="text-orange-400 font-semibold">#2 Trending</div>
+                </div>
+                <div class="bg-gray-800/50 rounded-xl p-6 hover:bg-gray-800 transition-colors cursor-pointer">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <img src="https://picsum.photos/80?random=12" alt="Producer avatar" class="w-16 h-16 rounded-full">
+                        <div>
+                            <div class="font-bold">WondaGurl</div>
+                            <div class="text-gray-400 text-sm">76 Beats</div>
+                        </div>
+                    </div>
+                    <div class="text-yellow-400 font-semibold">#3 Trending</div>
+                </div>
+                <div class="bg-gray-800/50 rounded-xl p-6 hover:bg-gray-800 transition-colors cursor-pointer">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <img src="https://picsum.photos/80?random=13" alt="Producer avatar" class="w-16 h-16 rounded-full">
+                        <div>
+                            <div class="font-bold">Murda Beatz</div>
+                            <div class="text-gray-400 text-sm">201 Beats</div>
+                        </div>
+                    </div>
+                    <div class="text-gray-400 font-semibold">#4 Trending</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Licensing Info -->
+        <section class="bg-gradient-to-r from-gray-900 to-primary rounded-2xl p-8 mb-12">
+            <div class="max-w-3xl mx-auto text-center">
+                <h2 class="text-3xl font-bold mb-4">Ready to License a Beat?</h2>
+                <p class="text-gray-300 mb-8">All beats come with instant download and clear licensing terms. Choose the license that fits your needs.</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-gray-800/50 rounded-xl p-6">
+                        <div class="text-secondary text-2xl font-bold mb-2">$29.99</div>
+                        <div class="font-bold mb-2">Basic License</div>
+                        <p class="text-gray-400 text-sm mb-4">For non-profit use, streaming up to 100K</p>
+                        <button class="w-full bg-gray-700 hover:bg-gray-600 text-white py-2 rounded-lg transition-colors">Select</button>
+                    </div>
+                    <div class="bg-secondary/20 border border-secondary rounded-xl p-6">
+                        <div class="text-secondary text-2xl font-bold mb-2">$99.99</div>
+                        <div class="font-bold mb-2">Premium License</div>
+                        <p class="text-gray-300 text-sm mb-4">For commercial use, unlimited streams</p>
+                        <button class="w-full bg-secondary hover:bg-orange-600 text-white py-2 rounded-lg transition-colors">Select</button>
+                    </div>
+                    <div class="bg-gray-800/50 rounded-xl p-6">
+                        <div class="text-secondary text-2xl font-bold mb-2">$249.99</div>
+                        <div class="font-bold mb-2">Exclusive License</div>
+                        <p class="text-gray-400 text-sm mb-4">Full rights, beat removed from store</p>
+                        <button class="w-full bg-gray-700 hover:bg-gray-600 text-white py-2 rounded-lg transition-colors">Select</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-primary border-t border-gray-800">
+        <div class="container mx-auto px-4 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-10 h-10 bg-secondary rounded-lg flex items-center justify-center">
+                            <i class="fas fa-music text-white text-xl"></i>
+                        </div>
+                        <span class="text-2xl font-bold">Beat<span class="text-secondary">Store</span></span>
+                    </div>
+                    <p class="text-gray-400">The world's leading marketplace for premium beats and instrumentals.</p>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold text-lg mb-4">Marketplace</h3>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors" onclick="event.preventDefault(); navigateTo('trending')">Trending Beats</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors" onclick="event.preventDefault(); navigateTo('genres')">Browse Genres</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors" onclick="event.preventDefault(); navigateTo('producers')">Top Producers</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors" onclick="event.preventDefault(); navigateTo('new')">New Releases</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold text-lg mb-4">For Producers</h3>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors" onclick="event.preventDefault(); navigateTo('upload')">Upload Beats</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors" onclick="event.preventDefault(); navigateTo('earnings')">Earnings Dashboard</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors" onclick="event.preventDefault(); navigateTo('promote')">Promote Your Beats</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors" onclick="event.preventDefault(); navigateTo('community')">Producer Community</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold text-lg mb-4">Support</h3>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors" onclick="event.preventDefault(); navigateTo('help')">Help Center</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors" onclick="event.preventDefault(); navigateTo('licensing')">Licensing FAQ</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors" onclick="event.preventDefault(); navigateTo('contact')">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors" onclick="event.preventDefault(); navigateTo('terms')">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <div class="text-gray-400 mb-4 md:mb-0">
+                    © 2024 BeatStore. All rights reserved.
+                </div>
+                <div class="flex space-x-6">
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fab fa-twitter text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fab fa-instagram text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fab fa-youtube text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fab fa-tiktok text-xl"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Audio Player (Fixed at bottom) -->
+    <div class="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-800 p-4 hidden" id="audio-player">
+        <div class="container mx-auto">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4 w-1/4">
+                    <img src="https://picsum.photos/60?random=50" alt="Current beat" class="w-12 h-12 rounded" id="current-beat-image">
+                    <div>
+                        <div class="font-semibold" id="current-beat-title">No beat selected</div>
+                        <div class="text-gray-400 text-sm" id="current-beat-producer">Select a beat to play</div>
+                    </div>
+                    <button class="text-gray-400 hover:text-white">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+                
+                <div class="flex flex-col items-center w-2/4">
+                    <div class="flex items-center space-x-4 mb-2">
+                        <button class="text-gray-400 hover:text-white">
+                            <i class="fas fa-random"></i>
+                        </button>
+                        <button class="text-gray-400 hover:text-white">
+                            <i class="fas fa-step-backward"></i>
+                        </button>
+                        <button class="bg-secondary hover:bg-orange-600 w-10 h-10 rounded-full flex items-center justify-center">
+                            <i class="fas fa-play text-white"></i>
+                        </button>
+                        <button class="text-gray-400 hover:text-white">
+                            <i class="fas fa-step-forward"></i>
+                        </button>
+                        <button class="text-gray-400 hover:text-white">
+                            <i class="fas fa-redo"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-center space-x-4 w-full">
+                        <span class="text-gray-400 text-sm">0:00</span>
+                        <div class="flex-1 bg-gray-700 rounded-full h-1">
+                            <div class="bg-secondary h-1 rounded-full progress-bar"></div>
+                        </div>
+                        <span class="text-gray-400 text-sm">3:24</span>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4 w-1/4 justify-end">
+                    <button class="text-gray-400 hover:text-white">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <button class="bg-secondary hover:bg-orange-600 text-white px-6 py-2 rounded-full font-semibold transition-colors">
+                        License Beat
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Define beats data
+        const beats = [
+            {
+                "id": 1,
+                "title": "Midnight Drive",
+                "producer": "Kai Beats",
+                "genre": "Trap",
+                "bpm": 140,
+                "key": "C# Minor",
+                "price": 29.99,
+                "downloads": 1247,
+                "plays": 8921,
+                "tags": ["dark", "melodic", "hard"],
+                "image": "https://picsum.photos/400?random=1"
+            },
+            {
+                "id": 2,
+                "title": "Ocean Waves",
+                "producer": "Metro Type",
+                "genre": "R&B",
+                "bpm": 95,
+                "key": "F Major",
+                "price": 34.99,
+                "downloads": 892,
+                "plays": 6543,
+                "tags": ["chill", "smooth", "vibes"],
+                "image": "https://picsum.photos/400?random=2"
+            },
+            {
+                "id": 3,
+                "title": "Neon Dreams",
+                "producer": "WondaGurl",
+                "genre": "Synthwave",
+                "bpm": 128,
+                "key": "A Minor",
+                "price": 39.99,
+                "downloads": 1567,
+                "plays": 10234,
+                "tags": ["retro", "80s", "synth"],
+                "image": "https://picsum.photos/400?random=3"
+            },
+            {
+                "id": 4,
+                "title": "Street Lights",
+                "producer": "Murda Beatz",
+                "genre": "Hip Hop",
+                "bpm": 85,
+                "key": "G Minor",
+                "price": 24.99,
+                "downloads": 2103,
+                "plays": 15432,
+                "tags": ["boom bap", "old school", "gritty"],
+                "image": "https://picsum.photos/400?random=4"
+            },
+            {
+                "id": 5,
+                "title": "Solar Flare",
+                "producer": "Kai Beats",
+                "genre": "Trap",
+                "bpm": 150,
+                "key": "D# Minor",
+                "price": 44.99,
+                "downloads": 987,
+                "plays": 7654,
+                "tags": ["energetic", "aggressive", "banger"],
+                "image": "https://picsum.photos/400?random=5"
+            },
+            {
+                "id": 6,
+                "title": "Velvet Room",
+                "producer": "Metro Type",
+                "genre": "R&B",
+                "bpm": 92,
+                "key": "B Major",
+                "price": 32.99,
+                "downloads": 743,
+                "plays": 5432,
+                "tags": ["smooth", "sensual", "late night"],
+                "image": "https://picsum.photos/400?random=6"
+            },
+            {
+                "id": 7,
+                "title": "Cyber City",
+                "producer": "WondaGurl",
+                "genre": "Future Bass",
+                "bpm": 110,
+                "key": "E Minor",
+                "price": 37.99,
+                "downloads": 1123,
+                "plays": 8765,
+                "tags": ["futuristic", "electronic", "glitch"],
+                "image": "https://picsum.photos/400?random=7"
+            },
+            {
+                "id": 8,
+                "title": "Golden Hour",
+                "producer": "Murda Beatz",
+                "genre": "Pop",
+                "bpm": 100,
+                "key": "C Major",
+                "price": 29.99,
+                "downloads": 1654,
+                "plays": 9876,
+                "tags": ["uplifting", "bright", "summer"],
+                "image": "https://picsum.photos/400?random=8"
+            }
+        ];
+
+        // Function to create beat card HTML
+        function createBeatCard(beat) {
+            return `
+                <div class="beat-card bg-gray-800/50 rounded-xl overflow-hidden hover:bg-gray-800 transition-all duration-300 group">
+                    <div class="relative">
+                        <img 
+                            src="${beat.image}" 
+                            alt="${beat.title} beat cover" 
+                            class="w-full h-48 object-cover"
+                            loading="lazy"
+                        >
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                            <button class="play-button opacity-0 group-hover:opacity-100 transition-all duration-300 bg-secondary hover:bg-orange-600 w-16 h-16 rounded-full flex items-center justify-center" onclick="playBeat(${beat.id})">
+                                <i class="fas fa-play text-white text-2xl"></i>
+                            </button>
+                        </div>
+                        <div class="absolute top-4 right-4 bg-primary/90 px-3 py-1 rounded-full text-sm font-semibold">
+                            $${beat.price}
+                        </div>
+                    </div>
+                    
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="font-bold text-lg mb-1">${beat.title}</h3>
+                                <p class="text-gray-400 text-sm">by ${beat.producer}</p>
+                            </div>
+                            <button class="text-gray-400 hover:text-white">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="flex items-center justify-between text-sm text-gray-400 mb-4">
+                            <span class="bg-gray-700 px-3 py-1 rounded-full">${beat.genre}</span>
+                            <span>${beat.bpm} BPM</span>
+                            <span>${beat.key}</span>
+                        </div>
+                        
+                        <div class="waveform h-2 rounded-full mb-4"></div>
+                        
+                        <div class="flex items-center justify-between text-sm">
+                            <div class="flex items-center space-x-4">
+                                <span class="text-gray-400">
+                                    <i class="fas fa-play mr-1"></i> ${beat.plays.toLocaleString()}
+                                </span>
+                                <span class="text-gray-400">
+                                    <i class="fas fa-download mr-1"></i> ${beat.downloads.toLocaleString()}
+                                </span>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-sm transition-colors" onclick="previewBeat(${beat.id})">
+                                    Preview
+                                </button>
+                                <button class="bg-secondary hover:bg-orange-600 text-white px-4 py-2 rounded-lg text-sm transition-colors" onclick="licenseBeat(${beat.id})">
+                                    License
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Function to render beats grid
+        function renderBeatsGrid() {
+            const grid = document.getElementById('beats-grid');
+            grid.innerHTML = beats.map(beat => createBeatCard(beat)).join('');
+        }
+
+        // Function to play beat
+        function playBeat(beatId) {
+            const beat = beats.find(b => b.id === beatId);
+            if (beat) {
+                // Show audio player
+                const player = document.getElementById('audio-player');
+                player.classList.remove('hidden');
+                
+                // Update player info
+                document.getElementById('current-beat-title').textContent = beat.title;
+                document.getElementById('current-beat-producer').textContent = `by ${beat.producer}`;
+                document.getElementById('current-beat-image').src = beat.image;
+                
+                // In a real app, this would start audio playback
+                console.log(`Playing beat: ${beat.title}`);
+            }
+        }
+
+        // Function to preview beat
+        function previewBeat(beatId) {
+            const beat = beats.find(b => b.id === beatId);
+            if (beat) {
+                alert(`Previewing "${beat.title}" by ${beat.producer}\n\nThis would play a 30-second preview in a real application.`);
+                playBeat(beatId);
+            }
+        }
+
+        // Function to license beat
+        function licenseBeat(beatId) {
+            const beat = beats.find(b => b.id === beatId);
+            if (beat) {
+                alert(`Licensing "${beat.title}" by ${beat.producer}\n\nPrice: $${beat.price}\n\nThis would open the licensing modal in a real application.`);
+            }
+        }
+
+        // Function to navigate (simulated)
+        function navigateTo(page) {
+            console.log(`Navigating to: ${page}`);
+            // In a real app, this would handle routing
+            alert(`Navigating to ${page} page (simulated)`);
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            renderBeatsGrid();
+            
+            // Add event listeners for navigation
+            document.querySelectorAll('a[href="#"]').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                });
+            });
+            
+            // Initialize tooltips
+            const tooltips = document.querySelectorAll('[title]');
+            tooltips.forEach(tooltip => {
+                tooltip.addEventListener('mouseenter', function() {
+                    // Tooltip implementation would go here
+                });
+            });
+        });
+
+        // Simulate audio progress
+        setInterval(() => {
+            const progressBar = document.querySelector('.progress-bar');
+            if (progressBar) {
+                const currentWidth = parseInt(progressBar.style.width) || 30;
+                const newWidth = (currentWidth + 1) % 100;
+                progressBar.style.width = `${newWidth}%`;
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
